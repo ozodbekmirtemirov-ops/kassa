@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b32a3c"/><stop offset="1" stop-color="#5f0e1a"/></linearGradient>
+<linearGradient id="au" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffdc8a"/><stop offset="1" stop-color="#e0a030"/></linearGradient>
+<linearGradient id="nv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b5288"/><stop offset="1" stop-color="#152c4f"/></linearGradient>
+<radialGradient id="gl" cx=".5" cy=".3" r=".7"><stop offset="0" stop-color="#e2566a" stop-opacity=".55"/><stop offset="1" stop-color="#e2566a" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="1024" height="1024" fill="url(#bg)"/><rect width="1024" height="1024" fill="url(#gl)"/>
+<g transform="translate(512 512) scale(1.2) translate(-512 -512)">
+<rect x="246" y="190" width="532" height="684" rx="36" fill="#3d0710" opacity=".35"/>
+<g stroke="#ffdc8a" stroke-width="16" stroke-linecap="round">
+<path d="M282 152V190M328 152V190M374 152V190M420 152V190M466 152V190M512 152V190M558 152V190M604 152V190M650 152V190M696 152V190M742 152V190"/>
+<path d="M282 834V872M328 834V872M374 834V872M420 834V872M466 834V872M512 834V872M558 834V872M604 834V872M650 834V872M696 834V872M742 834V872"/></g>
+<rect x="246" y="180" width="532" height="664" rx="30" fill="#fbf0e2"/>
+<rect x="274" y="208" width="476" height="608" rx="14" fill="#8c1c2b"/>
+<path d="M326 764V448C326 360 440 340 512 262C584 340 698 360 698 448V764Z" fill="url(#nv)" stroke="url(#au)" stroke-width="18" stroke-linejoin="round"/>
+<path d="M318 250l26 32-26 32-26-32ZM706 250l26 32-26 32-26-32Z" fill="url(#au)"/>
+<rect x="384" y="616" width="68" height="112" rx="14" fill="url(#au)"/>
+<rect x="478" y="532" width="68" height="196" rx="14" fill="url(#au)"/>
+<rect x="572" y="446" width="68" height="282" rx="14" fill="url(#au)"/>
+</g>
+</svg>

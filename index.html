@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<title>Касса и остатки</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#8c1c2b">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Касса">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" type="image/png" sizes="32x32" href="icon-32.png"><link rel="icon" type="image/svg+xml" href="icon.svg">
+<style>
+@font-face{font-family:"Golos Text";src:url(lib/golos-latin.woff2) format("woff2");font-weight:400 900;font-display:swap}
+@font-face{font-family:"Golos Text";src:url(lib/golos-cyrillic.woff2) format("woff2");font-weight:400 900;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#150d0f);--ink:light-dark(#1d1214,#f6ecea);--mut:light-dark(#6d5c5e,#b9a5a5);--line:light-dark(#e6dcda,#3a2729);--soft:light-dark(#f8f1ee,#21161a);--red:light-dark(#8c1c2b,#e0707c);--rug:#8c1c2b;--rug2:#6d1220;--gold:#edb548;--blue:light-dark(#1f3f6b,#8fb3e6);--ok:light-dark(#1b6b45,#6fcf9f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Golos Text",system-ui,sans-serif;overflow-x:clip;padding-bottom:96px;font-variant-numeric:tabular-nums}
+.w{max-width:1080px;margin:0 auto;padding-inline:16px}
+h1,h2,p{margin:0}h2{font-size:22px;line-height:1.2;font-weight:600}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.btn{min-height:46px;padding:8px 18px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.pri{background:var(--rug);border-color:var(--rug);color:#fff}.btn:disabled{opacity:.5}
+input,select{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:6px 10px;width:100%;font-size:16px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.sp{flex:1}
+.mut{color:var(--mut)}.sm{font-size:14px}.bad{color:var(--red)}.good{color:var(--ok)}
+section{padding-block:26px}section+section{border-top:1px solid var(--line)}
+table{width:100%;border-collapse:collapse}th{font-weight:500;font-size:14px;color:var(--mut);text-align:right;padding:8px 6px;vertical-align:bottom;line-height:1.25}td{white-space:nowrap;text-align:right;padding:10px 6px;border-top:1px solid var(--line)}th:first-child,td:first-child{text-align:left;padding-left:0;white-space:normal}td small{display:block;font-size:13px;color:var(--mut)}th:last-child,td:last-child{padding-right:0}tfoot td{font-weight:700;border-top:2px solid var(--ink)}
+.note{background:light-dark(#fdf1d3,#3a2b10);padding:12px 16px;border-radius:12px;margin-top:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}.note span{flex:1 1 200px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.scroll{overflow-x:auto;margin-top:8px}.scroll th,.scroll td{padding-inline:9px}.scroll .name{position:sticky;left:0;background:var(--bg);padding-left:0;padding-right:10px;min-width:104px}
+</style></head><body>
+<style>
+header{background:var(--rug);color:#fff;padding-top:env(safe-area-inset-top,0)}
+#login{position:fixed;inset:0;z-index:8;overflow:auto;background:linear-gradient(#a02335,#5f0e1a);color:#fff;display:grid;place-items:center;padding:calc(24px + env(safe-area-inset-top,0px)) 24px 24px}
+#login form{width:100%;max-width:340px;display:grid;gap:14px;text-align:center}#login img{margin:0 auto;border-radius:22px}#login label{text-align:left;font-size:14px;display:grid;gap:4px}#login input{background:#fff;color:#1d1214;border:0;min-height:50px}#login .btn{background:var(--gold);border:0;color:#3d0710;min-height:52px}#login .e:empty{display:none}#login .e{background:#3d0710;border-radius:10px;padding:10px}
+.top{display:flex;align-items:center;gap:8px;padding-block:14px}.top h1{font-size:18px;font-weight:600;flex:1}
+.mon{display:flex;align-items:center;background:var(--rug2);border-radius:12px}.mon button{background:none;border:0;width:44px;height:44px;font-size:22px;line-height:1}.mon b{min-width:112px;text-align:center;font-weight:600;font-size:15px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px 24px;padding-block:14px 26px}
+.hero .big{font-size:clamp(44px,12vw,84px);line-height:1;font-weight:700;letter-spacing:-.02em}.hero .lab{font-size:15px;opacity:.9}.hero .sub{font-size:14px;opacity:.85;margin-top:6px}
+.pay .big{color:var(--gold)}.orn{display:block;width:100%;height:28px}
+@media(max-width:430px){.hero .big{font-size:40px}}
+</style>
+<header><div class="w top"><h1 id="ttl">Касса и остатки</h1><div class="mon"><button id="prev" aria-label="Предыдущий месяц">‹</button><b id="mon"></b><button id="next" aria-label="Следующий месяц">›</button></div></div>
+<div class="w hero" id="hero"></div>
+<svg class="orn" aria-hidden="true"><defs><pattern id="rp" width="56" height="28" patternUnits="userSpaceOnUse"><rect width="56" height="28" fill="#1f3f6b"/><path d="M0 28 14 0 28 28 42 0 56 28Z" fill="#6d1220"/><path d="M28 3 39 14 28 25 17 14Z" fill="#edb548"/><path d="M28 9 33 14 28 19 23 14Z" fill="#8c1c2b"/><path d="M0 3 11 14 0 25ZM56 3 45 14 56 25Z" fill="#f8ebe0"/><path d="M0 9 5 14 0 19ZM56 9 51 14 56 19Z" fill="#1f3f6b"/><path d="M0 0H56V2H0ZM0 26H56V28H0Z" fill="#edb548"/></pattern></defs><rect width="100%" height="28" fill="url(#rp)"/></svg></header>
+<main class="w" id="page"><section class="mut">Загружаю данные…</section></main>
+<style>
+.dec{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
+.dec button{border:0;background:var(--soft);border-radius:14px;padding:14px;text-align:left;display:flex;flex-direction:column;gap:2px}.dec b{font-size:clamp(19px,5vw,28px);line-height:1.15}
+.col{height:110px;display:flex;align-items:flex-end;margin-bottom:10px}.col i{display:block;width:100%;background:var(--rug);border-radius:8px 8px 0 0;min-height:3px}
+.bar{display:grid;grid-template-columns:124px minmax(0,1fr) 150px;gap:4px 12px;align-items:center;padding:8px 0}.bar i{display:block;height:18px;border-radius:5px;background:var(--rug)}.bar.m2 i{background:light-dark(#1f3f6b,#4d7ab8)}
+.mons button{display:grid;width:100%;border:0;background:none;text-align:left;padding:8px 0;grid-template-columns:112px minmax(0,1fr) 220px;gap:12px;align-items:center;min-height:44px}.mons i{display:block;height:22px;border-radius:5px;background:light-dark(#d9b9b5,#5b3338)}.mons .on i{background:var(--gold)}.mons .on{font-weight:700}
+.places{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:16px}.places button{border:1px solid var(--line);background:var(--soft);border-radius:14px;padding:14px;text-align:left}.places b{display:block;font-size:26px;line-height:1.2}
+nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);z-index:5;padding-bottom:env(safe-area-inset-bottom,0)}nav div{display:flex;max-width:640px;margin:0 auto}nav button{flex:1;border:0;background:none;min-height:62px;font-size:13px;font-weight:500;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px 0}nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}nav .on{color:var(--red);font-weight:700}
+dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(640px,100vw);max-width:100vw;max-height:94dvh;border-radius:20px;overflow:auto}dialog::backdrop{background:#1d1214a8}
+dialog form{padding:20px 16px 0}.g{display:grid;gap:8px 10px;align-items:center;margin-top:14px}.g input{text-align:right}.g small{color:var(--mut);display:block;font-size:13px}
+.foot{position:sticky;bottom:0;background:var(--bg);padding-block:14px;margin-top:14px;border-top:1px solid var(--line);display:flex;gap:10px}.foot .btn{flex:1}
+@media(max-width:600px){dialog{margin:auto 0 0;border-radius:20px 20px 0 0}.bar{grid-template-columns:108px minmax(0,1fr) 122px}.mons button{grid-template-columns:78px minmax(0,1fr) 122px}.mons .sm{display:block}.x{font-size:14px}.x th,.x td{padding-inline:4px}.x th:first-child,.x td:first-child{padding-left:0}.x th{white-space:nowrap}.x .wr{white-space:normal}.x th{font-size:13px}}
+#toast{position:fixed;inset:auto auto 84px 50%;margin:0;border:0;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;z-index:9;width:max-content;max-width:90vw}#toast:empty{display:none}
+</style>
+<nav><div id="nav"></div></nav><dialog id="dlg" aria-label="Ввод данных"></dialog><div id="toast" role="status" popover="manual"></div><input type="file" id="file" accept="image/*" hidden>
+<script src="lib/xlsx.full.min.js" defer></script>
+<script src="lib/supabase.js"></script><script src="backend.js"></script>
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MN=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'],MG=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+const LOC=[['sklad','Склад'],['ofis','Офис'],['ekolit','Эколит'],['tsum','ЦУМ'],['arka','Арка'],['tj','ТЖ'],['kz','КЗ']];
+const TABS=[['home','Главная','M3 11 12 4l9 7v9h-6v-6H9v6H3Z'],['rep','Отчёты','M6 3h9l4 4v14H6ZM9 11h7M9 15h7'],['stock','Остатки','M3 8l9-5 9 5v9l-9 5-9-5ZM3 8l9 5 9-5M12 13v9'],['check','Сверка','M4 12l5 5L20 6'],['goods','Товары','M4 4h7l9 9-7 7-9-9ZM8 8h.01']];
+const num=v=>{v=String(v??'').replace(/\s/g,'').replace(',','.');return v===''?0:Number(v)},fq=v=>(Math.round(v*100)/100).toLocaleString('ru-RU'),fm=v=>Math.round(v).toLocaleString('ru-RU')+' $';
+const now=()=>{const d=new Date;return{ym:ymOf(d.getFullYear(),d.getMonth()+1),d:d.getDate()}},ymOf=(y,m)=>y+'-'+String(m).padStart(2,'0'),shift=(ym,k)=>{const[y,m]=ym.split('-').map(Number),d=new Date(y,m-1+k,1);return ymOf(d.getFullYear(),d.getMonth()+1)};
+const mName=ym=>MN[+ym.slice(5)-1]+' '+ym.slice(0,4),last=ym=>new Date(+ym.slice(0,4),+ym.slice(5),0).getDate(),per=(ym,p)=>p===1?'1–10':p===2?'11–20':'21–'+last(ym);
+let tab='home',ym=now().ym,db=null,smp=null,dl=null,D={},cfg=null,reps={},cnts={},incs={},ready={},draft=null,failed='';
+const prods=()=>Object.entries(cfg?.products||{}).map(([id,p])=>({id,...p})).sort((a,b)=>a.sort-b.sort),live=()=>prods().filter(p=>!p.off),rate=()=>cfg?.rate??.5;
+const calc=r=>{let q=0,s=0,m2=0;const pr=cfg?.products||{};for(const[k,v]of Object.entries(r?.items||{})){q+=v;s+=v*(r.prices?.[k]??pr[k]?.price??0);if(pr[k]?.unit==='м²')m2+=v}return{q,s,m2}};
+const month=y=>{const rs=[1,2,3].map(p=>reps[y+'-'+p]),c=rs.map(r=>r?calc(r):null),t={q:0,s:0,m2:0,pay:0,rs,c,items:{},sums:{}};rs.forEach((r,i)=>{if(!r)return;t.q+=c[i].q;t.s+=c[i].s;t.m2+=c[i].m2;t.pay+=c[i].q*(r.rate??.5);for(const[k,v]of Object.entries(r.items)){t.items[k]=(t.items[k]||0)+v;t.sums[k]=(t.sums[k]||0)+v*(r.prices?.[k]??0)}});t.pay=Math.round(t.pay);return t};
+const counted=y=>{const by=LOC.map(([l])=>cnts[y+'_'+l]),t={};by.forEach(c=>c&&Object.entries(c.items).forEach(([k,v])=>t[k]=(t[k]||0)+v));return{by,n:by.filter(Boolean).length,t,miss:LOC.filter((_,i)=>!by[i]).map(l=>l[1])}};
+const sum=o=>Object.values(o||{}).reduce((a,b)=>a+b,0),months=()=>[...new Set(Object.values(reps).map(r=>r.ym))].sort();
+const missing=()=>{const ms=months();if(!ms.length)return[];const n=now(),o=[];for(let y=ms[0];y<=n.ym;y=shift(y,1))for(const p of[1,2,3]){if(y===n.ym&&n.d<=p*10)continue;if(!reps[y+'-'+p])o.push([y,p])}return o};
+const lastCnt=()=>Object.values(cnts).map(c=>c.ym).sort().at(-1),cDate=c=>[...new Set(c.by.filter(Boolean).map(x=>x.date))].join(', '),qty=c=>['шт','м²'].map(u=>[prods().filter(p=>p.unit===u).reduce((a,p)=>a+(c.t[p.id]||0),0),u]).filter(x=>x[0]).map(x=>fq(x[0])+' '+x[1]).join(' и ')||'0';
+const toast=t=>{const e=$('toast');e.textContent=t;try{e.hidePopover();e.showPopover()}catch{}clearTimeout(toast.t);toast.t=setTimeout(()=>{e.textContent='';try{e.hidePopover()}catch{}},4500)};
+const P={};
+P.home=()=>{const t=month(ym),mx=Math.max(1,...t.c.map(c=>c?.s||0)),ps=prods().filter(p=>t.items[p.id]).sort((a,b)=>t.sums[b.id]-t.sums[a.id]),pm=Math.max(1,...ps.map(p=>t.sums[p.id])),ms=months().slice(-12),mt=ms.map(month),mm=Math.max(1,...mt.map(x=>x.s)),n=now(),due=n.d<=15?n.ym:shift(n.ym,1),c=counted(due),mi=missing();
+return`<section>${mi.map(([y,p])=>`<div class="note"><span>Нет отчёта за <b>${per(y,p)} ${MG[+y.slice(5)-1]}</b></span><button class="btn" data-a="edit" data-y="${y}" data-p="${p}">Внести</button></div>`).join('')}
+${c.n<LOC.length?`<div class="note"><span>${due===n.ym?`Посчитайте остатки за <b>${MN[+due.slice(5)-1].toLowerCase()}</b>: ${c.miss.join(', ')}`:`<b>1 ${MG[+due.slice(5)-1]}</b> нужно посчитать остатки: ${c.miss.join(', ')}`}</span><button class="btn" data-a="stock" data-y="${due}">Остатки</button></div>`:''}
+<h2 style="margin-top:${mi.length||c.n<LOC.length?24:0}px">Касса по декадам</h2><div class="dec">${[1,2,3].map((p,i)=>`<button data-a="edit" data-p="${p}"><span class="col"><i style="height:${t.c[i]?t.c[i].s/mx*100:0}%"></i></span><span class="sm mut">${per(ym,p)}</span><b>${t.c[i]?fm(t.c[i].s):'—'}</b><span class="sm mut">${t.c[i]?fq(t.c[i].q)+' шт. и м²':'нет отчёта'}</span></button>`).join('')}</div></section>
+${ps.length?`<section><h2>Что продали</h2><div style="margin-top:10px">${ps.map(p=>`<div class="bar ${p.unit==='м²'?'m2':''}"><span>${esc(p.name)}</span><i style="width:${Math.max(1,t.sums[p.id]/pm*100)}%"></i><span><b>${fm(t.sums[p.id])}</b> <span class="mut sm">${fq(t.items[p.id])} ${esc(p.unit)}</span></span></div>`).join('')}</div></section>`:''}
+${lastCnt()?(()=>{const ly=lastCnt(),k=counted(ly),pp=prods().filter(p=>k.t[p.id]).sort((a,b)=>k.t[b.id]-k.t[a.id]),km=Math.max(1,...pp.map(p=>k.t[p.id]));return`<section><div class="row"><div class="sp"><h2>Остатки: ${qty(k)}</h2><p class="mut">Посчитано ${esc(cDate(k))}</p></div><button class="btn" data-a="stock" data-y="${ly}">По местам</button></div><div style="margin-top:10px">${pp.map(p=>`<div class="bar m2"><span>${esc(p.name)}</span><i style="width:${Math.max(1,k.t[p.id]/km*100)}%"></i><span><b>${fq(k.t[p.id])}</b> <span class="mut sm">${esc(p.unit)}</span></span></div>`).join('')}</div></section>`})():''}
+${ms.length?`<section class="mons"><h2 style="margin-bottom:8px">По месяцам</h2>${ms.map((y,i)=>`<button data-a="go" data-y="${y}" class="${y===ym?'on':''}"><span>${MN[+y.slice(5)-1]}</span><i style="width:${mt[i].s/mm*100}%"></i><span>${fm(mt[i].s)} <span class="mut sm">зарплата ${fm(mt[i].pay)}</span></span></button>`).join('')}</section>`:''}`};
+P.rep=()=>{const t=month(ym),ps=prods().filter(p=>!p.off||t.items[p.id]),grp=u=>ps.filter(p=>(p.unit==='м²')===u),line=p=>`<tr><td>${esc(p.name)}</td>${t.rs.map(r=>`<td>${r?.items[p.id]?fq(r.items[p.id]):'<span class="mut">–</span>'}</td>`).join('')}<td><b>${t.items[p.id]?fq(t.items[p.id]):'–'}</b></td><td>${t.sums[p.id]?fm(t.sums[p.id]).slice(0,-2):'–'}</td></tr>`;
+return`<section><div class="row"><button class="btn pri" data-a="photo">Загрузить фото отчёта</button><button class="btn" data-a="xls">Скачать Excel</button></div>
+<div class="dec">${[1,2,3].map((p,i)=>`<button data-a="edit" data-p="${p}"><span class="sm mut">${per(ym,p)}</span><b>${t.c[i]?fm(t.c[i].s):'—'}</b><span class="sm ${t.c[i]?'mut':'bad'}">${t.c[i]?'Изменить':'Внести'}</span></button>`).join('')}</div></section>
+<section>${[[false,'Джай-намазы и декор, шт.'],[true,'Ковры, м²']].map(([u,h],k)=>{const g=grp(u);return`<h2 style="margin-top:${k?30:0}px">${h}</h2><table class="x"><thead><tr><th>Товар</th>${[1,2,3].map(p=>`<th>${per(ym,p)}</th>`).join('')}<th>Месяц</th><th>Сумма, $</th></tr></thead><tbody>${g.map(line).join('')}</tbody><tfoot><tr><td>Итого</td>${t.rs.map(r=>`<td>${r?fq(g.reduce((a,p)=>a+(r.items[p.id]||0),0)):'–'}</td>`).join('')}<td>${fq(g.reduce((a,p)=>a+(t.items[p.id]||0),0))}</td><td>${fm(g.reduce((a,p)=>a+(t.sums[p.id]||0),0)).slice(0,-2)}</td></tr></tfoot></table>`}).join('')}</section>`};
+P.stock=()=>{const c=counted(ym),inc=incs[ym],ps=live();return`<section><h2>Остатки на начало месяца</h2><p class="mut">Нажмите на место, чтобы ввести цифры.</p>${!c.n&&lastCnt()?`<div class="note"><span>За этот месяц не считали. Последний подсчёт: <b>${mName(lastCnt())}</b></span><button class="btn" data-a="stock" data-y="${lastCnt()}">Открыть</button></div>`:''}
+<div class="places">${LOC.map(([l,n],i)=>`<button data-a="count" data-l="${l}">${n}<b>${c.by[i]?fq(sum(c.by[i].items)):'—'}</b><span class="sm ${c.by[i]?'good':'bad'}">${c.by[i]?'Посчитано '+esc(c.by[i].date):'Не посчитано'}</span></button>`).join('')}</div></section>
+<section><div class="row"><div class="sp"><h2>Приход товара за месяц</h2><p class="mut">${inc?fq(sum(inc.items))+' шт. и м²':'Если привезли новый товар, запишите сюда'}</p></div><button class="btn" data-a="inc">${inc?'Изменить':'Внести'}</button></div></section>
+${c.n?`<section><h2>Сколько всего: ${qty(c)}</h2><div class="scroll"><table class="x"><thead><tr><th class="name">Товар</th><th>Итог</th>${LOC.map(l=>`<th>${l[1]}</th>`).join('')}</tr></thead><tbody>${ps.map(p=>`<tr><td class="name">${esc(p.name)}</td><td><b>${p.id in c.t?fq(c.t[p.id]):'–'}</b></td>${c.by.map(x=>`<td>${x?.items[p.id]?fq(x.items[p.id]):'<span class="mut">–</span>'}</td>`).join('')}</tr>`).join('')}</tbody></table></div></section>`:''}`};
+P.check=()=>{const a=counted(ym),nx=shift(ym,1),b=counted(nx),t=month(ym),inc=incs[ym]?.items||{},done=b.n===LOC.length,got=t.rs.filter(Boolean).length;
+if(!a.n)return`<section><h2>Для сверки нужны остатки на 1 ${MG[+ym.slice(5)-1]}</h2><p class="mut" style="margin:8px 0 16px">Было + приход − продано = должно остаться. Потом приложение сравнит это с тем, что вы посчитаете в следующем месяце.</p><button class="btn pri" data-a="tab" data-t="stock">Ввести остатки</button></section>`;
+const rows=prods().filter(p=>!p.off||a.t[p.id]||t.items[p.id]).map(p=>{const w=a.t[p.id]||0,i=inc[p.id]||0,s=t.items[p.id]||0,e=w+i-s,f=b.t[p.id]||0;return{p,w,i,s,e,f,na:!(p.id in a.t),nb:!(p.id in b.t),d:p.id in a.t&&p.id in b.t?Math.round((f-e)*100)/100:0}}),bad=rows.filter(r=>r.d);
+return`<section><h2>${!done?'Сколько должно остаться':bad.length?`Не сходится: ${bad.length} из ${rows.length}`:'Всё сходится'}</h2><p class="mut">${done?'Минус: не хватает. Плюс: лишнее.':`Разница появится, когда посчитаете все места за ${MN[+nx.slice(5)-1].toLowerCase()}: ${b.miss.join(', ')}.`}</p>
+${a.n<LOC.length?`<div class="note"><span>На начало месяца посчитано не везде: ${a.miss.join(', ')}. Цифры неполные.</span></div>`:''}${got<3?`<div class="note"><span>Отчётов за месяц: ${got} из 3.</span></div>`:''}
+<table class="x" style="margin-top:12px"><thead><tr><th>Товар</th><th class="wr">Должно быть</th>${done?'<th>Есть</th><th>Разница</th>':''}</tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.p.name)}<small>${r.na?'на начало не посчитан':'было '+fq(r.w)}${r.i?', приход '+fq(r.i):''}${r.s?', продано '+fq(r.s):''}</small></td><td class="${!r.na&&r.e<0?'bad':''}"><b>${r.na?'–':fq(r.e)}</b></td>${done?`<td>${r.nb?'–':fq(r.f)}</td><td class="${r.d?'bad':'good'}"><b>${r.na||r.nb?'<span class="mut">–</span>':(r.d>0?'+':'')+(r.d?fq(r.d):'0')}</b></td>`:''}</tr>`).join('')}</tbody></table></section>`};
+P.goods=()=>`<section><div class="row"><h2 class="sp">Товары и цены</h2><button class="btn" data-a="good">Добавить</button></div><p class="mut">Новая цена действует для новых отчётов. Старые не меняются.</p><table style="margin-top:10px"><thead><tr><th>Товар</th><th>Цена</th><th></th></tr></thead><tbody>${prods().map(p=>`<tr><td>${esc(p.name)}${p.off?' <span class="mut sm">скрыт</span>':''}</td><td>${p.price?fq(p.price)+' $ за '+esc(p.unit):'<b class="bad">нет цены</b>'}</td><td><button class="btn" data-a="good" data-id="${esc(p.id)}">Изменить</button></td></tr>`).join('')}</tbody></table></section>
+<section><div class="row"><div class="sp"><h2>Моя ставка</h2><p class="mut">${fq(rate())} $ за каждую штуку и каждый м²</p></div><button class="btn" data-a="rate">Изменить</button></div></section><section><button class="btn" data-a="out">Выйти</button></section>`;
+const hero=()=>{const t=month(ym),n=t.rs.filter(Boolean).length;$('hero').innerHTML=`<div class="pay"><div class="lab">Моя зарплата</div><div class="big">${n?fm(t.pay):'—'}</div><div class="sub">${n?`${fq(t.q)} шт. и м² × ${fq(t.rs.filter(Boolean).at(-1).rate??.5)} $`:'пока нет отчётов'}</div></div><div><div class="lab">Касса</div><div class="big">${n?fm(t.s):'—'}</div><div class="sub">${`отчётов ${n} из 3`}${t.m2?`, ковров ${fq(t.m2)} м²`:''}</div></div>`};
+const loaded=()=>['cfg','reps','cnts','incs'].every(k=>ready[k]);
+const render=()=>{$('mon').textContent=mName(ym);$('nav').innerHTML=TABS.map(([k,n,d])=>`<button data-a="tab" data-t="${k}" class="${tab===k?'on':''}" ${tab===k?'aria-current="page"':''}><svg viewBox="0 0 24 24"><path d="${d}"/></svg>${n}</button>`).join('');
+if(failed||!cfg){$('page').innerHTML=`<section class="mut">${failed||(loaded()?'База пустая: нет списка товаров.':'Загружаю данные…')}</section>`;$('hero').innerHTML='';return}
+hero();$('page').innerHTML=P[tab]()};
+// ввод
+const cols=d=>d.cols.length;
+const drawForm=()=>{const d=draft,dg=$('dlg');if(!d){if(dg.open)dg.close();return}
+let h='';if(d.kind==='wait')h=`<form><h2>Читаю фото…</h2><p class="mut" style="padding-block:10px 20px">Обычно до минуты. Потом вы проверите цифры перед сохранением.</p><div class="foot"><button type="button" class="btn" data-a="close">Отмена</button></div></form>`;
+else if(d.kind==='good')h=`<form id="f"><h2>${d.id?'Товар':'Новый товар'}</h2><div class="g" style="grid-template-columns:1fr"><label>Название<input id="gn" data-k="name" value="${esc(d.name)}" style="text-align:left" required></label><label>Цена, $<input id="gp" data-k="price" inputmode="decimal" value="${esc(d.price)}" required></label><label>Считать в<select id="gu" data-k="unit"><option ${d.unit==='шт'?'selected':''}>шт</option><option ${d.unit==='м²'?'selected':''}>м²</option></select></label>${d.id?`<label>Показывать<select id="go" data-k="off"><option value="">Да</option><option value="1" ${d.off?'selected':''}>Нет, скрыть</option></select></label>`:''}</div>${foot}</form>`;
+else if(d.kind==='rate')h=`<form id="f"><h2>Моя ставка</h2><p class="mut">Действует для новых отчётов.</p><div class="g" style="grid-template-columns:1fr"><label>$ за 1 шт. или 1 м²<input id="rt" data-k="val" inputmode="decimal" value="${esc(d.val)}"></label></div>${foot}</form>`;
+else{const isR=d.kind==='rep',ps=prods().filter(p=>!p.off||d.cols.some(c=>c.q[p.id])),n=cols(d),ttl=isR?'Отчёт':d.kind==='inc'?'Приход за месяц':LOC.find(l=>l[0]===d.loc)[1]+': остатки';
+const ms=[];for(let k=1;k>-24;k--)ms.push(shift(now().ym,k));if(!ms.includes(d.ym))ms.push(d.ym);
+h=`<form id="f"><h2>${ttl}</h2>${d.photo?`<p class="mut">Проверьте цифры с фото и сохраните.</p><label style="display:block;margin-top:12px">Месяц<select id="dm">${ms.map(y=>`<option value="${y}" ${y===d.ym?'selected':''}>${mName(y)}</option>`).join('')}</select></label>`:`<p class="mut">${isR?per(d.ym,d.cols[0].p)+' '+MG[+d.ym.slice(5)-1]+' '+d.ym.slice(0,4):mName(d.ym)}${isR?'':d.kind==='cnt'?'. Если товар закончился, напишите 0.':''}</p>`}
+<div class="g" style="grid-template-columns:minmax(96px,1.3fr) repeat(${n},minmax(0,1fr))">${n>1?'<span></span>'+d.cols.map(c=>`<span class="sm mut" style="text-align:right">${per(d.ym,c.p)}</span>`).join(''):''}
+${ps.map(p=>`<span>${esc(p.name)}<small>${isR?fq(d.cols[0].prices?.[p.id]??p.price)+' $ за ':''}${esc(p.unit)}</small></span>${d.cols.map((c,i)=>`<input id="q${i}-${esc(p.id)}" data-c="${i}" data-id="${esc(p.id)}" inputmode="decimal" autocomplete="off" aria-label="${esc(p.name)}${isR?', '+per(d.ym,c.p):''}" value="${esc(c.q[p.id]??'')}">`).join('')}`).join('')}
+<b>Итого</b>${d.cols.map((_,i)=>`<b id="t${i}" style="text-align:right"></b>`).join('')}</div><p id="warn" class="bad sm" style="margin-top:10px"></p>
+${isR&&!d.photo&&reps[d.ym+'-'+d.cols[0].p]||d.kind==='cnt'&&cnts[d.ym+'_'+d.loc]?'<button type="button" class="btn bad" data-a="del" style="margin-top:12px">'+(d.sure?'Точно удалить?':'Удалить')+'</button>':''}${foot}</form>`}
+dg.innerHTML=h;if(!dg.open)dg.showModal();totals()};
+const foot='<div class="foot"><button type="button" class="btn" data-a="close">Отмена</button><button class="btn pri" id="save">Сохранить</button></div>';
+const colItems=(c,z)=>{const o={};for(const[k,v]of Object.entries(c.q)){const x=num(v);if(x||z&&String(v).trim()!=='')o[k]=x}return o},colPrices=c=>Object.fromEntries(prods().map(p=>[p.id,c.prices?.[p.id]??p.price]));
+const totals=()=>{const d=draft;if(!d?.cols||!$('t0'))return;const w=[];d.cols.forEach((c,i)=>{const it=colItems(c),bad=Object.values(it).some(x=>!(x>=0)),r=calc({items:it,prices:colPrices(c)});$('t'+i).textContent=bad?'?':d.kind==='rep'?`${fq(r.q)} / ${fm(r.s)}`:fq(r.q);if(c.sum&&Math.abs(c.sum-r.s)>1.5)w.push(`${per(d.ym,c.p)}: на фото сумма ${fm(c.sum)}, а получилось ${fm(r.s)}. Проверьте цифры.`);if(d.photo&&reps[d.ym+'-'+c.p])w.push(`${per(d.ym,c.p)}: отчёт уже есть, он будет заменён.`)});$('warn').textContent=w.join(' ')};
+const keep=()=>{};
+const open=d=>{draft=d;drawForm()},str=o=>Object.fromEntries(Object.entries(o||{}).map(([k,v])=>[k,String(v).replace('.',',')]));
+const edit=(y,p)=>{const r=reps[y+'-'+p];open({kind:'rep',ym:y,cols:[{p,q:str(r?.items),prices:r?.prices,rate:r?.rate}]})};
+const err=e=>{console.error(e);toast(e?.code==='rate_limited'?'Слишком часто. Попробуйте через пару минут.':'Не получилось сохранить. Проверьте интернет и попробуйте ещё раз.')};
+const save=async()=>{const d=draft;if(!db)return toast('Нет связи с базой');if(d.cols&&d.cols.some(c=>Object.values(c.q).some(v=>!(num(v)>=0))))return toast('Проверьте цифры: должно быть число');
+$('save').disabled=true;try{
+if(d.kind==='rep'){for(const c of d.cols){const old=reps[d.ym+'-'+c.p];await db.doc('reports/'+d.ym+'-'+c.p).set({ym:d.ym,p:c.p,items:colItems(c),prices:c.prices??old?.prices??colPrices(c),rate:c.rate??old?.rate??rate()})}ym=d.ym}
+else if(d.kind==='cnt'){const t=new Date;await db.doc('counts/'+d.ym+'_'+d.loc).set({ym:d.ym,loc:d.loc,items:colItems(d.cols[0],1),date:String(t.getDate()).padStart(2,'0')+'.'+String(t.getMonth()+1).padStart(2,'0')})}
+else if(d.kind==='inc')await db.doc('income/'+d.ym).set({ym:d.ym,items:colItems(d.cols[0])});
+else if(d.kind==='rate'){const v=num(d.val);if(!(v>=0))throw toast('Введите число');await db.doc('settings/main').update({rate:v})}
+else if(d.kind==='good'){const v=num(d.price);if(!d.name.trim()||!(v>=0)){$('save').disabled=false;return toast('Введите название и цену')}const id=d.id||'p'+Date.now().toString(36),o=cfg.products[id];await db.doc('settings/main').update({products:{[id]:{name:d.name.trim(),price:v,unit:d.unit,off:!!d.off,sort:o?.sort??Math.max(0,...prods().map(p=>p.sort))+1}}})}
+draft=null;drawForm();toast('Сохранено');render()}catch(e){if(e)err(e);if($('save'))$('save').disabled=false}};
+const del=async()=>{const d=draft;if(!d.sure){d.sure=1;return drawForm()}try{await db.doc(d.kind==='rep'?'reports/'+d.ym+'-'+d.cols[0].p:'counts/'+d.ym+'_'+d.loc).delete();draft=null;drawForm();toast('Удалено')}catch(e){err(e)}};
+// фото
+let ctl=null;
+const readPhoto=async f=>{if(!smp)return toast('Распознавание фото сейчас недоступно. Внесите отчёт вручную.');draft={kind:'wait'};drawForm();ctl=new AbortController;const my=ctl;
+try{const bm=await createImageBitmap(f),k=Math.min(1,2000/Math.max(bm.width,bm.height)),cv=document.createElement('canvas');cv.width=bm.width*k;cv.height=bm.height*k;const cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);cx.drawImage(bm,0,0,cv.width,cv.height);const img=await new Promise(r=>cv.toBlob(r,'image/jpeg',.92));
+const r=await smp.json(`На картинке таблица продаж: товары, цена, и для каждой декады месяца количество и сумма. Верхняя таблица — штуки, нижняя — ковры в м². Прочитай количества.
+Товары (id: название, цена): ${prods().map(p=>`${p.id}: ${p.name}, ${p.price}`).join('; ')}.
+Месяц бери из заголовков ВЕРХНЕЙ таблицы (в нижней он часто не обновлён). Декада 1 = с 1 или 5 по 10, 2 = 11–20, 3 = 21–конец.
+Количество могло округлиться: если сумма ÷ цена даёт другое число (например 413 ÷ 25 ≈ 16,5), бери кратное 0,5, которое подходит к сумме. Пустые ячейки не включай, пустые декады не включай совсем. cash — сумма декады из нижней строки «Касса суммаси».
+Ничего не придумывай. Если это не такая таблица, верни {"month":null,"periods":[]}.
+Ответ только JSON: {"month":12,"periods":[{"p":1,"items":{"premium":59},"cash":2867}]}`,{images:[img],signal:my.signal,modelTier:'complex'});
+if(my.signal.aborted)return;const ids=new Set(prods().map(p=>p.id)),cs=(r?.periods||[]).filter(c=>[1,2,3].includes(c.p)).sort((a,b)=>a.p-b.p).map(c=>({p:c.p,sum:Number(c.cash)||0,q:str(Object.fromEntries(Object.entries(c.items||{}).filter(([i,v])=>ids.has(i)&&Number(v)>0)))}));
+if(!cs.length){draft=null;drawForm();return toast('Не нашёл таблицу на фото. Попробуйте фото чётче или внесите вручную.')}
+let y=ym;if(r.month>=1&&r.month<=12){const n=now().ym;y=ymOf(+n.slice(0,4),+r.month);if(y>shift(n,1))y=shift(y,-12)}open({kind:'rep',photo:1,ym:y,cols:cs})}
+catch(e){if(my.signal.aborted)return;console.error(e);draft=null;drawForm();toast(e?.code==='no_key'?'Распознавание фото ещё не подключено: нужен ключ ИИ. Пока внесите отчёт вручную.':e?.code==='rate_limited'?'Лимит распознавания. Попробуйте позже или внесите вручную.':'Фото не прочиталось. Попробуйте ещё раз или внесите вручную.')}};
+const xls=async()=>{if(!dl||!window.XLSX)return toast('Скачивание здесь недоступно');const wb=XLSX.utils.book_new(),ms=months();if(!ms.length)return toast('Отчётов пока нет');
+const s=[['Месяц','Касса, $','Шт. и м²','Ковры, м²','Моя зарплата, $'],...ms.map(y=>{const t=month(y);return[mName(y),t.s,t.q,t.m2,t.pay]})],a=XLSX.utils.aoa_to_sheet(s);a['!cols']=[18,12,12,12,18].map(wch=>({wch}));XLSX.utils.book_append_sheet(wb,a,'Итоги');
+for(const y of ms){const t=month(y),rows=[['Товар','Ед.',...[1,2,3].flatMap(p=>[per(y,p)+', кол-во','Сумма, $']),'Месяц, кол-во','Сумма, $'],...prods().map(p=>[p.name,p.unit,...t.rs.flatMap(r=>{const q=r?.items[p.id]||0;return[q||'',q*(r?.prices?.[p.id]??0)||'']}),t.items[p.id]||0,t.sums[p.id]||0]),['Касса','',...t.c.flatMap(c=>[c?.q??'',c?.s??'']),t.q,t.s],['Моя зарплата','','','','','','','','',t.pay]],w=XLSX.utils.aoa_to_sheet(rows);w['!cols']=[18,6,14,11,14,11,14,11,15,11].map(wch=>({wch}));XLSX.utils.book_append_sheet(wb,w,mName(y))}
+try{await dl.save({filename:'Kassa i ostatki.xlsx',data:new Blob([XLSX.write(wb,{type:'array',bookType:'xlsx'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})})}catch(e){console.error(e)}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const{a,y,p,l,t,id}=b.dataset;
+if(a==='tab'){tab=t;render();scrollTo(0,0)}else if(a==='go'){ym=y;render();scrollTo(0,0)}else if(a==='stock'){ym=y;tab='stock';render();scrollTo(0,0)}
+else if(a==='edit')edit(y||ym,+p);else if(a==='count')open({kind:'cnt',ym,loc:l,cols:[{q:str(cnts[ym+'_'+l]?.items)}]});else if(a==='inc')open({kind:'inc',ym,cols:[{q:str(incs[ym]?.items)}]});
+else if(a==='good'){const g=cfg.products[id];open({kind:'good',id,name:g?.name||'',price:g?String(g.price).replace('.',','):'',unit:g?.unit||'шт',off:g?.off?'1':''})}
+else if(a==='out')backend.logout();else if(a==='rate')open({kind:'rate',val:String(rate()).replace('.',',')});else if(a==='photo'){$('file').value='';$('file').click()}else if(a==='xls')xls();else if(a==='del')del();else if(a==='close'){ctl?.abort();draft=null;drawForm()}
+keep()});
+$('dlg').addEventListener('cancel',()=>{ctl?.abort();draft=null});
+$('dlg').addEventListener('submit',e=>{e.preventDefault();save()});
+$('dlg').addEventListener('input',e=>{const t=e.target;if(!draft)return;if(t.dataset.id)draft.cols[+t.dataset.c].q[t.dataset.id]=t.value;else if(t.dataset.k)draft[t.dataset.k]=t.value;else if(t.id==='dm'){draft.ym=t.value}totals();keep()});
+$('dlg').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset?.id){e.preventDefault();const a=[...$('dlg').querySelectorAll('input[data-id]')];(a[a.indexOf(e.target)+1]||$('save')).focus()}});
+$('file').addEventListener('change',e=>e.target.files[0]&&readPhoto(e.target.files[0]));
+$('prev').onclick=()=>{ym=shift(ym,-1);render();keep()};$('next').onclick=()=>{ym=shift(ym,1);render();keep()};
+let back=null;const boot=s=>{if(s?.ym){ym=s.ym;tab=P[s.tab]?s.tab:'home';back=s.draft||null}render();keep()};
+boot();
+const start=async()=>{smp=dl=backend;const d0=await backend.login();
+const tm=setTimeout(()=>{if(!loaded()){failed='Данные не загружаются. Проверьте интернет: они появятся сами.';render()}},10000);
+db=d0;
+const bad=e=>{clearTimeout(tm);failed='Нет доступа к данным. Закройте приложение и откройте снова.';console.error(e);render()};
+const on=(k,put)=>s=>{put(s);if(!s.metadata.fromCache)ready[k]=1;if(loaded()){clearTimeout(tm);failed='';render();if(back){draft=back;back=null;drawForm()}}};
+const map=s=>Object.fromEntries(s.docs.map(d=>[d.id,d.data()]));
+db.doc('settings/main').onSnapshot(on('cfg',s=>cfg=s.exists?s.data():null),bad);db.collection('reports').onSnapshot(on('reps',s=>reps=map(s)),bad);db.collection('counts').onSnapshot(on('cnts',s=>cnts=map(s)),bad);db.collection('income').onSnapshot(on('incs',s=>incs=map(s)),bad)};
+start();
+}</script></body></html>
